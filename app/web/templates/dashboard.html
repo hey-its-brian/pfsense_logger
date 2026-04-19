@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — pfsense_logger{% endblock %}
+{% block body %}
+<div class="grid">
+  <div class="card"><h3>Firewall events (24h)</h3><div class="value">{{ "{:,}".format(counts.firewall_events) }}</div></div>
+  <div class="card"><h3>DHCP events (24h)</h3><div class="value">{{ "{:,}".format(counts.dhcp_events) }}</div></div>
+  <div class="card"><h3>DNS queries (24h)</h3><div class="value">{{ "{:,}".format(counts.dns_events) }}</div></div>
+  <div class="card"><h3>Known devices</h3><div class="value">{{ device_count }}</div></div>
+</div>
+
+<h2 style="margin-top: 32px;">Open anomalies</h2>
+<div hx-get="/anomalies?show=open" hx-trigger="every 30s" hx-select="table" hx-swap="outerHTML">
+<table>
+  <thead><tr><th>Time</th><th>Rule</th><th>Severity</th><th>Subject</th><th>Title</th></tr></thead>
+  <tbody>
+  {% for a in anomalies %}
+    <tr>
+      <td class="mono muted">{{ a.time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+      <td>{{ a.rule }}</td>
+      <td class="sev-{{ a.severity }}">{{ a.severity }}</td>
+      <td class="mono">{{ a.subject or '' }}</td>
+      <td>{{ a.title }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No open anomalies.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<p class="muted" style="margin-top: 24px;">
+  Active parsers: {% for p in enabled_parsers %}<span class="badge ok">{{ p }}</span> {% endfor %}
+  · Active rules: {% for r in enabled_rules %}<span class="badge">{{ r }}</span> {% endfor %}
+</p>
+{% endblock %}

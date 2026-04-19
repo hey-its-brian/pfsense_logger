@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Anomalies — pfsense_logger{% endblock %}
+{% block body %}
+<h2>Anomalies</h2>
+<div class="row">
+  <a href="/anomalies?show=open"><button {% if show == 'open' %}style="background:#1a2129"{% endif %}>Open</button></a>
+  <a href="/anomalies?show=all"><button {% if show == 'all' %}style="background:#1a2129"{% endif %}>All</button></a>
+</div>
+<table>
+  <thead>
+    <tr><th>Time</th><th>Rule</th><th>Severity</th><th>Subject</th><th>Title</th><th>State</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for a in anomalies %}
+    <tr>
+      <td class="mono muted">{{ a.time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+      <td>{{ a.rule }}</td>
+      <td class="sev-{{ a.severity }}">{{ a.severity }}</td>
+      <td class="mono">{{ a.subject or '' }}</td>
+      <td>{{ a.title }}</td>
+      <td>{% if a.acknowledged_at %}<span class="badge ok">ack</span>{% else %}<span class="badge">open</span>{% endif %}</td>
+      <td>
+        {% if not a.acknowledged_at %}
+        <form method="post" action="/anomalies/{{ a.id }}/ack" class="inline">
+          <button type="submit">Acknowledge</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">No anomalies.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

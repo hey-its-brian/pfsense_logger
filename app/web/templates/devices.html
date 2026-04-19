@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Devices — pfsense_logger{% endblock %}
+{% block body %}
+<h2>Devices</h2>
+<p class="muted">Learned from DHCP events. Mark a device Approved once you recognize it — approved devices no longer fire "new device" alerts.</p>
+<table>
+  <thead>
+    <tr>
+      <th>MAC</th><th>IP</th><th>Hostname</th><th>Label</th>
+      <th>Vendor</th><th>First seen</th><th>Last seen</th><th>Status</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for d in devices %}
+    <tr>
+      <td class="mono">{{ d.mac }}</td>
+      <td class="mono">{{ d.current_ip or '' }}</td>
+      <td>{{ d.current_hostname or '' }}</td>
+      <td>{{ d.label or '' }}</td>
+      <td class="muted">{{ d.vendor or '' }}</td>
+      <td class="mono muted">{{ d.first_seen.strftime('%Y-%m-%d %H:%M') if d.first_seen else '' }}</td>
+      <td class="mono muted">{{ d.last_seen.strftime('%Y-%m-%d %H:%M') if d.last_seen else '' }}</td>
+      <td>
+        {% if d.is_approved %}<span class="badge ok">approved</span>
+        {% else %}<span class="badge">new</span>{% endif %}
+      </td>
+      <td>
+        {% if not d.is_approved %}
+        <form method="post" action="/devices/{{ d.mac }}/approve" class="inline">
+          <input type="text" name="label" placeholder="label (optional)" style="width: 140px">
+          <button type="submit">Approve</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="muted">No devices yet. Waiting for DHCP traffic.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

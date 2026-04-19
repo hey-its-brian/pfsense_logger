@@ -1,0 +1,38 @@
+services:
+  db:
+    image: timescale/timescaledb:latest-pg16
+    container_name: pfsense_logger_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pfsense_logger}
+      POSTGRES_USER: ${POSTGRES_USER:-pfsense_logger}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-please}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pfsense_logger} -d ${POSTGRES_DB:-pfsense_logger}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    image: pfsense_logger:latest
+    container_name: pfsense_logger_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: db
+    ports:
+      - "${WEB_PORT:-8080}:${WEB_PORT:-8080}"
+      - "${SYSLOG_UDP_PORT:-514}:${SYSLOG_UDP_PORT:-514}/udp"
+      - "${SYSLOG_TCP_PORT:-514}:${SYSLOG_TCP_PORT:-514}/tcp"
+
+volumes:
+  pgdata:
+    driver: local

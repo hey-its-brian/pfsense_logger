@@ -1,0 +1,7 @@
+DHCPDISCOVER from aa:bb:cc:11:22:33 via igc1
+DHCPOFFER on 192.168.1.42 to aa:bb:cc:11:22:33 via igc1
+DHCPREQUEST for 192.168.1.42 (my-laptop) from aa:bb:cc:11:22:33 via igc1
+DHCPACK on 192.168.1.42 to aa:bb:cc:11:22:33 (my-laptop) via igc1
+DHCPRELEASE of 192.168.1.42 from aa:bb:cc:11:22:33 via igc1
+DHCPNAK on 192.168.1.42 to aa:bb:cc:11:22:33 via igc1
+DHCPEXPIRE on 192.168.1.42 to aa:bb:cc:11:22:33

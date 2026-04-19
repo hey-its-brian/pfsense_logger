@@ -1,0 +1,3 @@
+[12345:0] info: 192.168.1.42 example.com. A IN
+info: 192.168.1.50 sub.example.com A IN NOERROR
+[8000:1] info: 10.0.0.3 somehost.lan. AAAA IN

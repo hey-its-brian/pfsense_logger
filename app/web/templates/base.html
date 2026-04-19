@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}pfsense_logger{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #161c24;
+      --border: #242c38;
+      --fg: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --warn: #d29922;
+      --alert: #f85149;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+           background: var(--bg); color: var(--fg); font-size: 14px; }
+    header { background: var(--panel); border-bottom: 1px solid var(--border);
+             padding: 12px 20px; display: flex; gap: 20px; align-items: center; }
+    header h1 { margin: 0; font-size: 16px; font-weight: 600; }
+    nav a { color: var(--muted); text-decoration: none; margin-right: 16px; }
+    nav a.active, nav a:hover { color: var(--fg); }
+    main { padding: 20px; max-width: 1400px; margin: 0 auto; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+    .card h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
+    .card .value { font-size: 28px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; background: var(--panel);
+            border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #1a2129; font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
+    tr:last-child td { border-bottom: none; }
+    .sev-info  { color: var(--muted); }
+    .sev-warn  { color: var(--warn); }
+    .sev-alert { color: var(--alert); font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .muted { color: var(--muted); }
+    form.inline { display: inline; }
+    input, button, select { background: #0d1117; color: var(--fg); border: 1px solid var(--border);
+                            border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+    button { cursor: pointer; }
+    button:hover { background: #1a2129; }
+    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 10px;
+             background: #1a2129; color: var(--muted); font-size: 11px; }
+    .badge.ok { background: rgba(63, 185, 80, 0.15); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>pfsense_logger</h1>
+    <nav>
+      <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Dashboard</a>
+      <a href="/devices" class="{% if request.url.path.startswith('/devices') %}active{% endif %}">Devices</a>
+      <a href="/anomalies" class="{% if request.url.path.startswith('/anomalies') %}active{% endif %}">Anomalies</a>
+      <a href="/events" class="{% if request.url.path.startswith('/events') %}active{% endif %}">Events</a>
+    </nav>
+    <div style="margin-left: auto;" class="muted mono">ingesting from {{ app_host }}</div>
+  </header>
+  <main>{% block body %}{% endblock %}</main>
+</body>
+</html>
